@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>היסטוריה מלאה</h2>
+  <p class="muted">AWB: <b>{{ awb.awb_number }}</b></p>
+
+  <div class="row-actions">
+    <a class="btn ghost" href="{{ url_for('case_details', awb_id=awb.id) }}">← חזרה לכרטיס</a>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">מסך הבית</a>
+  </div>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>זמן</th>
+        <th>סוג</th>
+        <th>ערוץ</th>
+        <th>נמען</th>
+        <th>סטטוס</th>
+        <th>תוכן</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in logs %}
+        <tr>
+          <td>{{ m.created_at }}</td>
+          <td>{{ m.audience }}</td>
+          <td>{{ "אימייל" if m.channel=="Email" else ("וואטסאפ" if m.channel=="WhatsApp" else m.channel) }}</td>
+          <td>{{ m.recipient }}</td>
+          <td>{{ m.message_status }}</td>
+          <td class="muted">{{ (m.body or "")[:120] }}{% if m.body and m.body|length > 120 %}...{% endif %}</td>
+        </tr>
+      {% endfor %}
+      {% if not logs %}
+        <tr><td colspan="6" class="muted">אין היסטוריה עדיין.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

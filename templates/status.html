@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>עדכון סטטוס</h2>
+  <p class="muted">AWB: <b>{{ awb.awb_number }}</b></p>
+
+  <form method="post" class="send-form">
+    <label>בחרי סטטוס חדש</label>
+    <select name="status" required>
+      {% for s in statuses %}
+        <option value="{{ s }}" {% if awb.status==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="row-actions">
+      <button class="btn accent" type="submit">שמירה</button>
+      <a class="btn ghost" href="{{ url_for('case_details', awb_id=awb.id) }}">ביטול</a>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">מסך הבית</a>
+    </div>
+
+    <div class="note" style="margin-top:12px;">
+      שימי לב: אם תבחרי <b>טופל</b> — השטר לא יוצג יותר במסך הבית.
+    </div>
+  </form>
+</div>
+
+{% endblock %}

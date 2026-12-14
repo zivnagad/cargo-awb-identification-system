@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h2>התחברות למערכת</h2>
+    <p class="muted">נא להזין מספר עובד וסיסמה.</p>
+
+    {% if error %}
+      <div class="note">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="send-form">
+      <label>מספר עובד</label>
+      <input name="employee_id" placeholder="לדוגמה: 1001" required>
+
+      <label>סיסמה</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+
+      <button class="btn accent" type="submit">התחברי</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

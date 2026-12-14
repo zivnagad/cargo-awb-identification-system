@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <h3>פרטי שטר מטען</h3>
+    <div><b>AWB:</b> {{ awb.awb_number }}</div>
+    <div><b>תאריך הגעה:</b> {{ awb.arrival_date }}</div>
+    <div><b>טיסה:</b> {{ awb.flight_number or "-" }}</div>
+    <div><b>חבילות:</b> {{ awb.packages or "-" }}</div>
+    <div><b>משקל:</b> {{ awb.weight or "-" }}</div>
+    <div><b>סטטוס:</b> <span class="tag">{{ awb.status }}</span></div>
+
+    <div class="row-actions">
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">← חזרה למסך הבית</a>
+      <a class="btn ghost" href="{{ url_for('status', awb_id=awb.id) }}">עדכון סטטוס</a>
+      <a class="btn ghost" href="{{ url_for('history', awb_id=awb.id) }}">היסטוריה מלאה</a>
+    </div>
+  </div>
+
+<div class="card">
+  <h3>פרטי קשר (חלקיים)</h3>
+  <div><b>Email:</b> {{ awb.customer_email or "-" }}</div>
+  <div><b>Phone:</b> {{ awb.customer_phone or "-" }}</div>
+
+  {% if not has_contact %}
+    <div class="note">
+      אין פרטי קשר ללקוח → יש לשלוח מייל לחו״ל לקבלת פרטים.
+    </div>
+  {% endif %}
+
+  <div class="row-actions">
+    <a class="btn ghost" href="{{ url_for('edit_contact', awb_id=awb.id) }}">
+      עדכון פרטי קשר
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <h3>שליחת הודעה</h3>
+
+  <form method="post" action="{{ url_for('send_message') }}" class="send-form"
+        data-awb-number="{{ awb.awb_number }}" data-arrival-date="{{ awb.arrival_date }}">
+    <input type="hidden" name="awb_id" value="{{ awb.id }}">
+
+    <label>בחרי תבנית</label>
+    <select id="template_id" name="template_id" required>
+      {% for t in templates %}
+        <option value="{{ t.id }}">{{ t.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label>ערוץ</label>
+    <select id="channel" name="channel" required>
+      {% if has_contact %}
+        {% if awb.customer_email %}<option value="Email">אימייל</option>{% endif %}
+        {% if awb.customer_phone %}<option value="WhatsApp">וואטסאפ</option>{% endif %}
+      {% else %}
+        <option value="Email">אימייל</option>
+      {% endif %}
+    </select>
+
+    <label>נמען</label>
+    <input id="recipient" name="recipient"
+           value="{% if has_contact %}{{ awb.customer_email or awb.customer_phone }}{% else %}airline@example.com{% endif %}"
+           required>
+
+    <label>נושא (רק למייל)</label>
+    <input id="subject" name="subject" dir="auto" placeholder="(אוטומטי מהתבנית)">
+
+    <label>תוכן</label>
+    <textarea id="body" name="body" rows="8" dir="auto" required></textarea>
+
+    <button class="btn accent" type="submit">שליחה ותיעוד</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>היסטוריית שליחות (אחרונות)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>זמן</th>
+        <th>סוג</th>
+        <th>ערוץ</th>
+        <th>נמען</th>
+        <th>סטטוס</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in logs %}
+        <tr>
+          <td>{{ m.created_at }}</td>
+          <td>{{ m.audience }}</td>
+          <td>{{ "אימייל" if m.channel=="Email" else ("וואטסאפ" if m.channel=="WhatsApp" else m.channel) }}</td>
+          <td>{{ m.recipient }}</td>
+          <td>{{ m.message_status }}</td>
+        </tr>
+      {% endfor %}
+      {% if not logs %}
+        <tr><td colspan="5" class="muted">אין תיעוד שליחות עדיין.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+<script src="{{ url_for('static', filename='script_case.js') }}"></script>
+{% endblock %}

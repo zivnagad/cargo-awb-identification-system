@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="btn ghost" href="{{ url_for('new_awb') }}">+ שטר מטען חדש</a>
+
+<div class="card">
+  <h2>מסך הבית</h2>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-title">בטיפול</div>
+      <div class="kpi-value">{{ stats.in_progress or 0 }}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-title">45+ יום</div>
+      <div class="kpi-value">{{ stats.over_45 or 0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>חיפוש וסינון</h3>
+
+  <form method="get" class="filters">
+    <div>
+      <label>חיפוש לפי AWB</label>
+      <input name="q" value="{{ q }}" placeholder="חפשי מספר שטר מטען...">
+    </div>
+
+    <div>
+      <label>סטטוס</label>
+      <select name="status">
+        <option value="">הכל</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>פרטי קשר</label>
+      <select name="contact">
+        <option value="" {% if not contact %}selected{% endif %}>הכל</option>
+        <option value="has" {% if contact=="has" %}selected{% endif %}>יש פרטי קשר</option>
+        <option value="none" {% if contact=="none" %}selected{% endif %}>אין פרטי קשר</option>
+      </select>
+    </div>
+
+    <div class="filters-actions">
+      <button class="btn" type="submit">סינון</button>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">ניקוי</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>רשימת שטרי מטען (פתוחים)</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>AWB</th>
+        <th>תאריך הגעה</th>
+        <th>סטטוס</th>
+        <th>פרטי קשר</th>
+        <th>פעולות</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><b>{{ r.awb_number }}</b></td>
+          <td>{{ r.arrival_date }}</td>
+          <td><span class="tag">{{ r.status }}</span></td>
+          <td>
+            {% if r.has_contact == 1 %}
+              <span class="tag ok">יש</span>
+            {% else %}
+              <span class="tag warn">אין</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn ghost" href="{{ url_for('case_details', awb_id=r.id) }}">פתיחת כרטיס</a>
+          </td>
+        </tr>
+      {% endfor %}
+
+      {% if not rows %}
+        <tr>
+          <td colspan="5" class="muted">אין תוצאות להצגה.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

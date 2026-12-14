@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title or "שטרי מטען לא מזוהים" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 11l8-2V4.5c0-.8.7-1.5 1.5-1.5S14 3.7 14 4.5V8l7 2v2l-7-1v3l2 1v2l-3-1-3 1-3-1v-2l2-1v-3l-6 1v-2Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title">שטרי מטען לא מזוהים</div>
+        <div class="subtitle">תחנת מטען יבוא · מערכת ניהול ויצירת קשר</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      {% if user %}
+        <a class="btn ghost" href="{{ url_for('dashboard') }}">🏠 מסך הבית</a>
+        <span class="muted">שלום, <b>{{ user }}</b></span>
+        <a class="btn ghost" href="{{ url_for('logout') }}">התנתקות</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

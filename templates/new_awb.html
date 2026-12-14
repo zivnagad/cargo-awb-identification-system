@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>הוספת שטר מטען חדש</h2>
+  <p class="muted">לאחר שמירה, השטר יופיע במסך הבית בסטטוס <b>בטיפול</b>.</p>
+
+  {% if error %}
+    <div class="note">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" class="send-form">
+    <label>מספר AWB *</label>
+    <input name="awb_number" placeholder="לדוגמה: 071-12345678" required>
+
+    <label>תאריך הגעה *</label>
+    <input type="date" name="arrival_date" required>
+
+    <label>מספר טיסה</label>
+    <input name="flight_number" placeholder="לדוגמה: LY315">
+
+    <label>כמות חבילות</label>
+    <input type="number" name="packages" min="0" placeholder="לדוגמה: 3">
+
+    <label>משקל (ק״ג)</label>
+    <input type="number" step="0.01" name="weight" min="0" placeholder="לדוגמה: 25.50">
+
+    <hr style="border:none;border-top:1px solid var(--border); margin:10px 0;">
+
+    <h3 style="margin:0;">פרטי קשר (אופציונלי)</h3>
+    <p class="muted" style="margin-top:6px;">אם אין פרטים – אפשר להשאיר ריק.</p>
+
+    <label>אימייל</label>
+    <input name="customer_email" placeholder="name@example.com">
+
+    <label>טלפון</label>
+    <input name="customer_phone" placeholder="05XXXXXXXX">
+
+    <div class="row-actions">
+      <button class="btn" type="submit">שמירה</button>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">ביטול וחזרה למסך הבית</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

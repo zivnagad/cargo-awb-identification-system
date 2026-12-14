@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>עדכון פרטי קשר</h2>
+  <p class="muted">AWB: <b>{{ awb.awb_number }}</b></p>
+
+  <form method="post" class="send-form">
+    <label>אימייל</label>
+    <input name="customer_email" value="{{ awb.customer_email or '' }}" placeholder="name@example.com">
+
+    <label>טלפון</label>
+    <input name="customer_phone" value="{{ awb.customer_phone or '' }}" placeholder="05XXXXXXXX">
+
+    <div class="row-actions">
+      <button class="btn" type="submit">שמירה</button>
+      <a class="btn ghost" href="{{ url_for('case_details', awb_id=awb.id) }}">ביטול</a>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">מסך הבית</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
